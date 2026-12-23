@@ -11,6 +11,7 @@
     .stats b { display: block; font-size: 13px; }
     .group { margin-bottom: 18px; }
     .group h2 { font-size: 14px; }
+    .group h2, .group > p { break-after: avoid; }
     .group h3 { margin: 10px 0 2px; font-size: 11px; break-after: avoid; }
     .group th { border-bottom: 1px solid #0f172a; padding: 3px 6px; font-size: 10px; }
     .group td { border-bottom: 1px solid #e2e8f0; padding: 3px 6px; vertical-align: top; }
