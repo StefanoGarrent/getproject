@@ -1,7 +1,7 @@
 @php $percent = fn (?float $m) => $m === null ? '-' : number_format($m, 1, ',', '.').'%'; @endphp
 <x-layout title="Dashboard">
     <x-slot:actions><a href="{{ route('projects.create') }}" class="btn btn-primary">Daftarkan project</a></x-slot:actions>
-    <div class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <x-stat label="Nilai project" :value="rupiah($totals['value'])" :note="$projects->count().' project'" />
         <x-stat label="Total uang keluar" :value="rupiah($totals['out'])" />
         <x-stat label="Laba" :value="rupiah($totals['profit'])" :note="'Margin '.$percent($totals['margin'])" :tone="$totals['profit'] < 0 ? 'bad' : 'good'" />

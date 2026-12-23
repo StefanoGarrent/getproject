@@ -3,7 +3,7 @@
         <div class="card p-8 text-center text-slate-600">Anda belum ditunjuk sebagai penanggung jawab project.</div>
     @else
         <x-slot:actions><a href="{{ route('kasbons.create') }}" class="btn btn-primary">Ajukan kas bon</a></x-slot:actions>
-        <div class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <x-stat label="Kas bon diminta" :value="rupiah($totals['requested'])" />
             <x-stat label="Sudah dipakai" :value="rupiah($totals['spent'])" />
             <x-stat label="Sisa kas bon" :value="rupiah($totals['remaining'])" />

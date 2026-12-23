@@ -24,7 +24,7 @@
             <div><dt class="text-slate-500">{{ $label }}</dt><dd class="mt-0.5 font-medium break-words">{{ $text }}</dd></div>
         @endforeach
     </dl>
-    <div class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         @if ($manager)
             <x-stat label="Nilai project" :value="rupiah($project->value)" />
             <x-stat label="Total uang keluar" :value="rupiah($out)" />

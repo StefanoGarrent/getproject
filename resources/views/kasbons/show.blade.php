@@ -13,7 +13,7 @@
         @endif
         @if ($kasbon->editableBy($user))<a href="{{ route('kasbons.edit', $kasbon->id) }}" class="btn">Edit</a>@endif
     </x-slot:actions>
-    <div class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <x-stat label="Diminta" :value="rupiah($kasbon->amount)" />
         <x-stat label="Dipakai" :value="rupiah($kasbon->spent)" />
         @if ($kasbon->over > 0)<x-stat label="Kelebihan" :value="rupiah($kasbon->over)" tone="bad" note="Pengeluaran melebihi kas bon." />
