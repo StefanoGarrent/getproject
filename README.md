@@ -32,9 +32,13 @@ Data contoh untuk percobaan: `php artisan db:seed --class=DemoSeeder` (ditolak d
 |---|---|---|
 | Project | Semua | Yang ia pegang, tanpa nilai project |
 | Kas bon, pembelian, operasional | Semua | Pada project yang ia pegang; edit hanya buatannya |
-| Jasa, pengguna, hapus data | Ya | Tidak |
+| Jasa, laporan, faktur, CSV, pengguna, pengaturan, hapus data | Ya | Tidak |
 
 Aturan lengkap ada di `../docs/superpowers/specs/2026-12-23-getproject-laravel-design.md`.
+
+## Berkas dan backup
+
+Berkas penawaran dan foto bukti ada di `storage/app/private`. Backup harus mencakup folder itu dan database `getproject`.
 
 ## Tes
 

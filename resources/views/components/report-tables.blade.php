@@ -9,7 +9,9 @@
     ];
     $num = $plain ? 'r' : 'num';
 @endphp
+@if ($plain && collect($sections)->every(fn ($s) => $s[2]->isEmpty()))<p class="muted">Belum ada kas bon atau pengeluaran.</p>@endif
 @foreach ($sections as [$title, $columns, $rows])
+    @continue($plain && $rows->isEmpty())
     <h3 class="{{ $plain ? '' : 'mt-4 mb-1 px-4 text-sm font-semibold' }}">{{ $title }}</h3>
     @if ($rows->isEmpty())
         <p class="{{ $plain ? 'muted' : 'px-4 pb-2 text-sm text-slate-500' }}">Tidak ada catatan.</p>
