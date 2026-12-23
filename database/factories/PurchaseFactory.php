@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Purchase;
 use App\Models\Project;
+use App\Models\Purchase;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Purchase> */

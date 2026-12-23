@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Service;
 use App\Models\Project;
+use App\Models\Service;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Service> */
