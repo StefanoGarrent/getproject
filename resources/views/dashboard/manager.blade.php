@@ -18,7 +18,7 @@
         <tbody>
         @forelse ($projects as $p)
             <tr>
-                <td class="min-w-48"><a class="link" href="{{ route('projects.show', $p['id']) }}">{{ $p['name'] }}</a><div class="text-xs text-slate-500">{{ $p['reg_no'] }}</div></td>
+                <td class="min-w-48"><a class="link" href="{{ route('reports.index', ['project_id' => $p['id']]) }}">{{ $p['name'] }}</a><div class="text-xs text-slate-500">{{ $p['reg_no'] }}</div></td>
                 <td>{{ $p['pic'] }}</td>
                 @foreach (['value', 'purchases', 'expenses', 'services', 'out'] as $key)<td class="num">{{ rupiah($p[$key]) }}</td>@endforeach
                 <td class="num {{ $p['profit'] < 0 ? 'text-red-700' : '' }}">{{ rupiah($p['profit']) }}</td><td class="num">{{ $percent($p['margin']) }}</td>

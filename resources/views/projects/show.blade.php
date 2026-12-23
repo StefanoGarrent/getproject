@@ -9,6 +9,7 @@
         <a href="{{ route('expenses.create', ['project_id' => $project->id]) }}" class="btn">Catat operasional</a>
         @if ($manager)
             <a href="{{ route('services.create', ['project_id' => $project->id]) }}" class="btn">Catat jasa</a>
+            <a href="{{ route('invoice', $project->id) }}" target="_blank" class="btn">Faktur</a>
             <a href="{{ route('projects.edit', $project->id) }}" class="btn">Edit project</a>
         @endif
     </x-slot:actions>
@@ -23,6 +24,9 @@
         ]) as $label => $text)
             <div><dt class="text-slate-500">{{ $label }}</dt><dd class="mt-0.5 font-medium break-words">{{ $text }}</dd></div>
         @endforeach
+        @if ($manager && $project->offer_path)
+            <div><dt class="text-slate-500">Berkas penawaran</dt><dd class="mt-0.5 break-words"><a class="link" target="_blank" href="{{ route('offers.show', $project->id) }}">{{ $project->offer_name }}</a></dd></div>
+        @endif
     </dl>
     <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         @if ($manager)

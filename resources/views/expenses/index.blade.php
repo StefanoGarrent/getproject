@@ -1,6 +1,9 @@
 @php $user = auth()->user(); @endphp
 <x-layout title="Operasional">
-    <x-slot:actions><a href="{{ route('expenses.create') }}" class="btn btn-primary">Catat operasional</a></x-slot:actions>
+    <x-slot:actions>
+        @if ($user->isManager())<a href="{{ route('expenses.export', request()->query()) }}" class="btn">Ekspor CSV</a>@endif
+        <a href="{{ route('expenses.create') }}" class="btn btn-primary">Catat operasional</a>
+    </x-slot:actions>
     <x-filters :$projects>
         <div class="w-full sm:w-44"><label class="label" for="category">Kategori</label>
             <select id="category" name="category" class="input"><option value="">Semua</option>

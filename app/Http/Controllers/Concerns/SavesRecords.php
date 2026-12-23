@@ -38,13 +38,13 @@ trait SavesRecords
     }
 
     /**
-     * Simpan foto baru lalu jalankan $save. Foto baru dibuang jika gagal, foto lama dibuang jika berhasil.
+     * Simpan unggahan baru lalu jalankan $save. Berkas baru dibuang jika gagal, berkas lama dibuang jika berhasil.
      *
-     * @param  Closure(?string): mixed  $save  menerima lokasi foto baru, atau null jika tidak ada
+     * @param  Closure(?string): mixed  $save  menerima lokasi berkas baru, atau null jika tidak ada
      */
-    protected function withPhoto(Request $request, ?string $oldPath, Closure $save): mixed
+    protected function withUpload(Request $request, string $field, string $folder, ?string $oldPath, Closure $save): mixed
     {
-        $path = $request->file('photo')?->store('bukti', 'local') ?: null;
+        $path = $request->file($field)?->store($folder, 'local') ?: null;
 
         try {
             $result = $save($path);
@@ -60,5 +60,11 @@ trait SavesRecords
         }
 
         return $result;
+    }
+
+    /** @param  Closure(?string): mixed  $save */
+    protected function withPhoto(Request $request, ?string $oldPath, Closure $save): mixed
+    {
+        return $this->withUpload($request, 'photo', 'bukti', $oldPath, $save);
     }
 }

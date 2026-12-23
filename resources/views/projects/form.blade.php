@@ -2,7 +2,14 @@
     @if ($technicians->isEmpty())
         <p class="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Belum ada akun teknisi yang aktif. <a class="link" href="{{ route('users.create') }}">Tambah akun</a> dulu untuk bisa menunjuk penanggung jawab.</p>
     @endif
-    <x-form :action="$project->exists ? route('projects.update', $project->id) : route('projects.store')" :method="$project->exists ? 'PUT' : 'POST'" :back="$project->exists ? route('projects.show', $project->id) : route('projects.index')">
+    <x-form :action="$project->exists ? route('projects.update', $project->id) : route('projects.store')" :method="$project->exists ? 'PUT' : 'POST'" :back="$project->exists ? route('projects.show', $project->id) : route('projects.index')" x-data="offerReader('{{ route('offers.read') }}')">
+        <x-field name="offer" label="Berkas penawaran" class="sm:col-span-2" hint="PDF, DOCX, TXT, MD, atau CSV, maksimal 10 MB. Isinya dibaca untuk mengisi formulir ini; periksa kembali sebelum menyimpan.">
+            @if ($project->offer_path)
+                <p class="mb-2 text-sm">Tersimpan: <a class="link" target="_blank" href="{{ route('offers.show', $project->id) }}">{{ $project->offer_name }}</a></p>
+            @endif
+            <input id="offer" name="offer" type="file" accept=".pdf,.docx,.txt,.md,.csv" class="input" @change="read($event.target)">
+            <p class="mt-1 text-sm" role="status" x-show="message" x-cloak x-text="message" :class="failed ? 'text-red-700' : 'text-green-800'"></p>
+        </x-field>
         <x-input name="name" label="Nama project" :value="$project->name" required span maxlength="200" />
         <x-input name="reg_no" label="Nomor registrasi" :value="$project->reg_no" maxlength="100" hint="Kosongkan untuk nomor otomatis." />
         <x-input name="po_no" label="Nomor PO / penawaran" :value="$project->po_no" required maxlength="100" />

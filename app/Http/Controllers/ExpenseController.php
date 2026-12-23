@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Expense;
 use App\Models\Project;
+use App\Services\Csv;
 use App\Services\KasbonPicker;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExpenseController extends Controller
 {
@@ -19,9 +22,7 @@ class ExpenseController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $category = $this->text($request, 'category');
-        $query = $this->applyFilters(Expense::visibleTo($user), $request, ['description', 'category'])
-            ->when(in_array($category, Expense::CATEGORIES, true), fn ($q) => $q->where('category', $category));
+        $query = $this->filtered($request);
 
         return view('expenses.index', [
             'total' => (int) (clone $query)->sum('amount'),
@@ -29,6 +30,24 @@ class ExpenseController extends Controller
                 ->orderByDesc('date')->orderByDesc('id')->paginate(25)->withQueryString(),
             'projects' => $this->projectOptions($user),
         ]);
+    }
+
+    public function export(Request $request, Csv $csv): StreamedResponse
+    {
+        $rows = $this->filtered($request)->with('project:id,reg_no,name', 'kasbon:id,holder_name')->latest('date')->latest('id')->lazy();
+
+        return $csv->download('operasional', ['Tanggal', 'Nomor registrasi', 'Project', 'Kategori', 'Keterangan', 'Jumlah', 'Dari kas bon'],
+            $rows->map(fn (Expense $r) => [
+                $r->date->format('Y-m-d'), $r->project->reg_no, $r->project->name, $r->category, $r->description, $r->amount, $r->kasbon?->holder_name,
+            ]));
+    }
+
+    private function filtered(Request $request): Builder
+    {
+        $category = $this->text($request, 'category');
+
+        return $this->applyFilters(Expense::visibleTo($request->user()), $request, ['description', 'category'])
+            ->when(in_array($category, Expense::CATEGORIES, true), fn (Builder $q) => $q->where('category', $category));
     }
 
     public function create(Request $request): View

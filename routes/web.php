@@ -2,13 +2,17 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\KasbonController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +44,23 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/kasbon/{id}', [KasbonController::class, 'destroy'])->name('kasbons.destroy');
         Route::delete('/pembelian/{id}', [PurchaseController::class, 'destroy'])->name('purchases.destroy');
         Route::delete('/operasional/{id}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+
+        Route::post('/project/baca-penawaran', [OfferController::class, 'read'])->name('offers.read');
+        Route::get('/project/{id}/penawaran', [OfferController::class, 'show'])->name('offers.show');
+        Route::get('/project/{id}/faktur', InvoiceController::class)->name('invoice');
+
+        Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/laporan/cetak', [ReportController::class, 'print'])->name('reports.print');
+        Route::get('/laporan/csv', [ReportController::class, 'csv'])->name('reports.csv');
+
+        Route::get('/project/csv', [ProjectController::class, 'export'])->name('projects.export');
+        Route::get('/kasbon/csv', [KasbonController::class, 'export'])->name('kasbons.export');
+        Route::get('/pembelian/csv', [PurchaseController::class, 'export'])->name('purchases.export');
+        Route::get('/operasional/csv', [ExpenseController::class, 'export'])->name('expenses.export');
+        Route::get('/jasa/csv', [ServiceController::class, 'export'])->name('services.export');
+
+        Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings');
+        Route::put('/pengaturan', [SettingController::class, 'update']);
 
         Route::get('/jasa', [ServiceController::class, 'index'])->name('services.index');
         Route::get('/jasa/baru', [ServiceController::class, 'create'])->name('services.create');

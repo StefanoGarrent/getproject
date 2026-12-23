@@ -1,7 +1,10 @@
 @php $manager = auth()->user()->isManager(); @endphp
 <x-layout :title="$manager ? 'Project' : 'Project Saya'">
     @if ($manager)
-        <x-slot:actions><a href="{{ route('projects.create') }}" class="btn btn-primary">Daftarkan project</a></x-slot:actions>
+        <x-slot:actions>
+            <a href="{{ route('projects.export', request()->query()) }}" class="btn">Ekspor CSV</a>
+            <a href="{{ route('projects.create') }}" class="btn btn-primary">Daftarkan project</a>
+        </x-slot:actions>
     @endif
     <x-filters :dates="false">
         @if ($manager)

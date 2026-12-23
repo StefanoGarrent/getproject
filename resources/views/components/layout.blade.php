@@ -2,9 +2,9 @@
 @php
     $user = auth()->user();
     $menu = $user->isManager()
-        ? ['dashboard' => 'Dashboard', 'projects.index' => 'Project', 'kasbons.index' => 'Kas Bon', 'purchases.index' => 'Pembelian', 'expenses.index' => 'Operasional', 'services.index' => 'Jasa']
+        ? ['dashboard' => 'Dashboard', 'projects.index' => 'Project', 'kasbons.index' => 'Kas Bon', 'purchases.index' => 'Pembelian', 'expenses.index' => 'Operasional', 'services.index' => 'Jasa', 'reports.index' => 'Laporan']
         : ['dashboard' => 'Dashboard', 'projects.index' => 'Project Saya', 'kasbons.index' => 'Kas Bon', 'purchases.index' => 'Pembelian', 'expenses.index' => 'Operasional'];
-    $account = ['profile' => 'Profil'] + ($user->isManager() ? ['users.index' => 'Pengguna'] : []);
+    $account = ['profile' => 'Profil'] + ($user->isManager() ? ['users.index' => 'Pengguna', 'settings' => 'Pengaturan Perusahaan'] : []);
     $isOn = fn (string $route) => request()->routeIs(str_contains($route, '.') ? Str::before($route, '.').'.*' : $route);
 @endphp
 <!DOCTYPE html>
@@ -35,7 +35,7 @@
                 <span class="text-slate-500">{{ \App\Models\User::ROLES[$user->role] }}</span>
                 <svg class="size-4 text-slate-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
             </button>
-            <div x-show="account" x-cloak class="absolute right-0 mt-1 w-48 rounded-lg border border-slate-200 bg-white py-1 text-sm shadow-lg">
+            <div x-show="account" x-cloak class="absolute right-0 mt-1 w-56 rounded-lg border border-slate-200 bg-white py-1 text-sm shadow-lg">
                 @foreach ($account as $route => $label)
                     <a href="{{ route($route) }}" class="block px-4 py-2 hover:bg-slate-50">{{ $label }}</a>
                 @endforeach

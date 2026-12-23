@@ -16,6 +16,7 @@ return [
     'file' => ':Attribute harus berupa berkas.',
     'mimes' => ':Attribute harus berupa gambar JPG, PNG, WEBP, atau GIF.',
     'uploaded' => ':Attribute gagal diunggah. Ukuran berkas mungkin terlalu besar.',
+    'email' => ':Attribute tidak sesuai.',
     'boolean' => ':Attribute tidak sesuai.',
     'max' => [
         'numeric' => ':Attribute paling besar :max.',
@@ -34,6 +35,7 @@ return [
         'notes' => 'catatan', 'date' => 'tanggal', 'project_id' => 'project', 'kasbon_id' => 'kas bon',
         'amount' => 'jumlah', 'photo' => 'foto bukti', 'item' => 'nama barang', 'qty' => 'jumlah barang',
         'unit_price' => 'harga satuan', 'supplier' => 'supplier', 'category' => 'kategori',
+        'offer' => 'berkas penawaran', 'company_name' => 'nama perusahaan', 'company_email' => 'email', 'tax_percent' => 'PPN',
         'description' => 'keterangan', 'service' => 'nama jasa', 'vendor' => 'vendor', 'status' => 'status bayar',
     ],
 ];

@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Service;
+use App\Services\Csv;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Biaya jasa. Semua rutenya hanya untuk manager. */
 class ServiceController extends Controller
@@ -15,9 +18,7 @@ class ServiceController extends Controller
 
     public function index(Request $request): View
     {
-        $status = $this->text($request, 'status');
-        $query = $this->applyFilters(Service::query(), $request, ['service', 'vendor', 'notes'])
-            ->when(isset(Service::STATUSES[$status]), fn ($q) => $q->where('status', $status));
+        $query = $this->filtered($request);
 
         return view('services.index', [
             'total' => (int) (clone $query)->sum('amount'),
@@ -25,6 +26,25 @@ class ServiceController extends Controller
                 ->orderByDesc('date')->orderByDesc('id')->paginate(25)->withQueryString(),
             'projects' => $this->projectOptions($request->user()),
         ]);
+    }
+
+    public function export(Request $request, Csv $csv): StreamedResponse
+    {
+        $rows = $this->filtered($request)->with('project:id,reg_no,name')->latest('date')->latest('id')->lazy();
+
+        return $csv->download('jasa', ['Tanggal', 'Nomor registrasi', 'Project', 'Jasa', 'Vendor', 'Nilai', 'Status bayar', 'Catatan'],
+            $rows->map(fn (Service $r) => [
+                $r->date->format('Y-m-d'), $r->project->reg_no, $r->project->name, $r->service, $r->vendor,
+                $r->amount, Service::STATUSES[$r->status], $r->notes,
+            ]));
+    }
+
+    private function filtered(Request $request): Builder
+    {
+        $status = $this->text($request, 'status');
+
+        return $this->applyFilters(Service::query(), $request, ['service', 'vendor', 'notes'])
+            ->when(isset(Service::STATUSES[$status]), fn (Builder $q) => $q->where('status', $status));
     }
 
     public function create(Request $request): View

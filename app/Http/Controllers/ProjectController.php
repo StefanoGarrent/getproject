@@ -5,19 +5,22 @@ namespace App\Http\Controllers;
 use App\Models\Kasbon;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\Csv;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProjectController extends Controller
 {
-    use Concerns\FiltersRecords;
+    use Concerns\FiltersRecords, Concerns\SavesRecords;
 
     /** Kolom yang boleh diterima halaman teknisi. Nilai dan catatan sengaja tidak ada. */
     private const TECHNICIAN_COLUMNS = ['id', 'reg_no', 'po_no', 'name', 'client', 'pic_user_id', 'kasbon_limit', 'start_date'];
@@ -25,10 +28,31 @@ class ProjectController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
+
+        return view('projects.index', [
+            'projects' => $this->filtered($request)->paginate(25)->withQueryString(),
+            'technicians' => $user->isManager() ? $this->technicians() : collect(),
+        ]);
+    }
+
+    public function export(Request $request, Csv $csv): StreamedResponse
+    {
+        return $csv->download('project', [
+            'Nomor registrasi', 'Nomor PO / penawaran', 'Tanggal penawaran', 'Nama project', 'Klien', 'Penanggung jawab',
+            'Nilai project', 'Batas kas bon', 'Tanggal mulai', 'Catatan',
+        ], $this->filtered($request)->lazy()->map(fn (Project $p) => [
+            $p->reg_no, $p->po_no, $p->letter_date?->format('Y-m-d'), $p->name, $p->client, $p->pic->name,
+            $p->value, $p->kasbon_limit, $p->start_date?->format('Y-m-d'), $p->notes,
+        ]));
+    }
+
+    private function filtered(Request $request): Builder
+    {
+        $user = $request->user();
         $search = $this->text($request, 'q');
         $pic = $this->text($request, 'pic');
 
-        $projects = $this->visible($user)
+        return $this->visible($user)
             ->with('pic:id,name')
             ->when($search !== '', function (Builder $query) use ($search) {
                 $like = '%'.addcslashes($search, '%_\\').'%';
@@ -36,9 +60,7 @@ class ProjectController extends Controller
                     ->orWhere('po_no', 'like', $like)->orWhere('client', 'like', $like));
             })
             ->when($user->isManager() && ctype_digit($pic), fn (Builder $q) => $q->where('pic_user_id', $pic))
-            ->orderByDesc('id')->paginate(25)->withQueryString();
-
-        return view('projects.index', ['projects' => $projects, 'technicians' => $user->isManager() ? $this->technicians() : collect()]);
+            ->orderByDesc('id');
     }
 
     public function show(Request $request, int $id): View
@@ -63,6 +85,16 @@ class ProjectController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request) + ['created_by' => $request->user()->id];
+
+        $project = $this->withUpload($request, 'offer', 'penawaran', null,
+            fn (?string $path) => $this->createWithRegNo($data + $this->offer($request, $path)));
+
+        return redirect()->route('projects.show', $project->id)
+            ->with('success', "Project {$project->reg_no} terdaftar. Penanggung jawab: {$project->pic->name}.");
+    }
+
+    private function createWithRegNo(array $data): Project
+    {
         $automatic = blank($data['reg_no']);
 
         // Dua project yang didaftarkan bersamaan bisa mendapat nomor yang sama; ambil nomor berikutnya.
@@ -71,17 +103,14 @@ class ProjectController extends Controller
                 if ($automatic) {
                     $data['reg_no'] = Project::nextRegNo();
                 }
-                $project = Project::create($data);
-                break;
+
+                return Project::create($data);
             } catch (UniqueConstraintViolationException $e) {
                 if (! $automatic || $attempt >= 5) {
                     throw ValidationException::withMessages(['reg_no' => 'Nomor registrasi sudah dipakai.']);
                 }
             }
         }
-
-        return redirect()->route('projects.show', $project->id)
-            ->with('success', "Project {$project->reg_no} terdaftar. Penanggung jawab: {$project->pic->name}.");
     }
 
     public function edit(int $id): View
@@ -93,9 +122,11 @@ class ProjectController extends Controller
 
     public function update(Request $request, int $id): RedirectResponse
     {
-        DB::transaction(function () use ($request, $id) {
+        $oldOffer = Project::findOrFail($id)->offer_path;
+
+        $this->withUpload($request, 'offer', 'penawaran', $oldOffer, fn (?string $path) => DB::transaction(function () use ($request, $id, $path) {
             $project = Project::lockForUpdate()->findOrFail($id);
-            $data = $this->validated($request, $project);
+            $data = $this->validated($request, $project) + $this->offer($request, $path);
             $data['reg_no'] = $data['reg_no'] ?: $project->reg_no;
 
             $requested = (int) $project->kasbons()->sum('amount');
@@ -116,22 +147,34 @@ class ProjectController extends Controller
             }
 
             $project->update($data);
-        });
+        }));
 
         return redirect()->route('projects.show', $id)->with('success', 'Project diperbarui.');
     }
 
     public function destroy(int $id): RedirectResponse
     {
-        $deleted = DB::transaction(function () use ($id) {
-            $project = Project::lockForUpdate()->findOrFail($id);
+        $project = Project::findOrFail($id);
 
-            return $project->hasRecords() ? false : $project->delete();
+        $deleted = DB::transaction(function () use ($id) {
+            $locked = Project::lockForUpdate()->findOrFail($id);
+
+            return $locked->hasRecords() ? false : $locked->delete();
         });
+
+        if ($deleted && $project->offer_path) {
+            Storage::disk('local')->delete($project->offer_path);
+        }
 
         return $deleted
             ? redirect()->route('projects.index')->with('success', 'Project dihapus.')
             : back()->with('error', 'Project ini sudah punya transaksi, jadi tidak bisa dihapus.');
+    }
+
+    /** Kolom berkas penawaran, atau kosong jika tidak ada unggahan baru. */
+    private function offer(Request $request, ?string $path): array
+    {
+        return $path ? ['offer_path' => $path, 'offer_name' => mb_substr($request->file('offer')->getClientOriginalName(), -200)] : [];
     }
 
     private function visible(User $user): Builder
@@ -162,7 +205,9 @@ class ProjectController extends Controller
             'kasbon_limit' => $money,
             'start_date' => 'nullable|date_format:Y-m-d',
             'notes' => 'nullable|string|max:2000',
-        ]);
+            'offer' => ['nullable', ...OfferController::rules()],
+        ], OfferController::messages());
+        unset($data['offer']);
 
         return [
             ...$data,

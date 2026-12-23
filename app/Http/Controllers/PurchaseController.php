@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Purchase;
+use App\Services\Csv;
 use App\Services\KasbonPicker;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PurchaseController extends Controller
 {
@@ -20,7 +23,7 @@ class PurchaseController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $query = $this->applyFilters(Purchase::visibleTo($user), $request, ['item', 'supplier', 'notes']);
+        $query = $this->filtered($request);
 
         return view('purchases.index', [
             'total' => (int) (clone $query)->sum('total'),
@@ -28,6 +31,22 @@ class PurchaseController extends Controller
                 ->orderByDesc('date')->orderByDesc('id')->paginate(25)->withQueryString(),
             'projects' => $this->projectOptions($user),
         ]);
+    }
+
+    public function export(Request $request, Csv $csv): StreamedResponse
+    {
+        $rows = $this->filtered($request)->with('project:id,reg_no,name', 'kasbon:id,holder_name')->latest('date')->latest('id')->lazy();
+
+        return $csv->download('pembelian', ['Tanggal', 'Nomor registrasi', 'Project', 'Barang', 'Jumlah', 'Harga satuan', 'Total', 'Supplier', 'Dari kas bon', 'Catatan'],
+            $rows->map(fn (Purchase $r) => [
+                $r->date->format('Y-m-d'), $r->project->reg_no, $r->project->name, $r->item, (float) $r->qty,
+                $r->unit_price, $r->total, $r->supplier, $r->kasbon?->holder_name, $r->notes,
+            ]));
+    }
+
+    private function filtered(Request $request): Builder
+    {
+        return $this->applyFilters(Purchase::visibleTo($request->user()), $request, ['item', 'supplier', 'notes']);
     }
 
     public function create(Request $request): View

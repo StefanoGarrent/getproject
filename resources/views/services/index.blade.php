@@ -1,5 +1,8 @@
 <x-layout title="Jasa">
-    <x-slot:actions><a href="{{ route('services.create') }}" class="btn btn-primary">Catat jasa</a></x-slot:actions>
+    <x-slot:actions>
+            <a href="{{ route('services.export', request()->query()) }}" class="btn">Ekspor CSV</a>
+            <a href="{{ route('services.create') }}" class="btn btn-primary">Catat jasa</a>
+        </x-slot:actions>
     <x-filters :$projects>
         <div class="w-full sm:w-44"><label class="label" for="status">Status bayar</label>
             <select id="status" name="status" class="input"><option value="">Semua</option>

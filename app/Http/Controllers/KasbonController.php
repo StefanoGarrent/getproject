@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Kasbon;
 use App\Models\Project;
+use App\Services\Csv;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class KasbonController extends Controller
 {
@@ -18,12 +21,12 @@ class KasbonController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $query = $this->applyFilters(Kasbon::visibleTo($user), $request, ['holder_name', 'notes']);
+        $query = $this->filtered($request);
 
         return view('kasbons.index', [
             'total' => (int) (clone $query)->sum('amount'),
             'kasbons' => $query->withSpent()->with('project:id,reg_no,name,pic_user_id')
-                ->orderByDesc('date')->orderByDesc('id')->paginate(25)->withQueryString(),
+                ->latest('date')->latest('id')->paginate(25)->withQueryString(),
             'projects' => $this->projectOptions($user),
         ]);
     }
@@ -34,6 +37,22 @@ class KasbonController extends Controller
             ->with('project:id,reg_no,name,po_no,pic_user_id', 'purchases', 'expenses')->findOrFail($id);
 
         return view('kasbons.show', ['kasbon' => $kasbon]);
+    }
+
+    public function export(Request $request, Csv $csv): StreamedResponse
+    {
+        $rows = $this->filtered($request)->withSpent()->with('project:id,reg_no,name')->latest('date')->latest('id')->lazy();
+
+        return $csv->download('kas-bon', ['Tanggal', 'Nomor registrasi', 'Project', 'Pemegang', 'Diminta', 'Dipakai', 'Sisa', 'Kelebihan', 'Catatan'],
+            $rows->map(fn (Kasbon $k) => [
+                $k->date->format('Y-m-d'), $k->project->reg_no, $k->project->name, $k->holder_name,
+                $k->amount, $k->spent, $k->remaining, $k->over, $k->notes,
+            ]));
+    }
+
+    private function filtered(Request $request): Builder
+    {
+        return $this->applyFilters(Kasbon::visibleTo($request->user()), $request, ['holder_name', 'notes']);
     }
 
     public function create(Request $request): View

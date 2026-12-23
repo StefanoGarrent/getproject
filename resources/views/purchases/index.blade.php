@@ -1,6 +1,9 @@
 @php $user = auth()->user(); @endphp
 <x-layout title="Pembelian">
-    <x-slot:actions><a href="{{ route('purchases.create') }}" class="btn btn-primary">Catat pembelian</a></x-slot:actions>
+    <x-slot:actions>
+        @if ($user->isManager())<a href="{{ route('purchases.export', request()->query()) }}" class="btn">Ekspor CSV</a>@endif
+        <a href="{{ route('purchases.create') }}" class="btn btn-primary">Catat pembelian</a>
+    </x-slot:actions>
     <x-filters :$projects />
     <div class="card table-wrap"><table class="table">
         <thead><tr><th>Tanggal</th><th>Project</th><th>Barang</th><th>Dari kas bon</th><th>Foto</th><th class="num">Total</th><th></th></tr></thead>
