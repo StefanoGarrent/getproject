@@ -50,14 +50,14 @@ class Recap
     public function technician(User $user): array
     {
         $projects = Project::select(['id', 'reg_no', 'name', 'client', 'kasbon_limit'])
-            ->where('pic_user_id', $user->id)->withSum('kasbons', 'amount')->orderByDesc('id')->get();
+            ->where('pic_user_id', $user->id)->orderByDesc('id')->get();
         $kasbons = Kasbon::withSpent()->where('user_id', $user->id)->whereIn('project_id', $projects->modelKeys())->get();
 
         return [
             'totals' => $this->kasbonTotals($kasbons),
             'projects' => $projects->map(fn (Project $p) => [
                 'id' => $p->id, 'reg_no' => $p->reg_no, 'name' => $p->name, 'client' => $p->client,
-                'limit_left' => $p->kasbon_limit === 0 ? null : max(0, $p->kasbon_limit - (int) $p->kasbons_sum_amount),
+                'limit_left' => $p->kasbonLimitLeft(),
                 ...$this->kasbonTotals($kasbons->where('project_id', $p->id)),
             ])->toBase(),
         ];
@@ -69,6 +69,7 @@ class Recap
         return [
             'requested' => $kasbons->sum('amount'),
             'spent' => $kasbons->sum(fn (Kasbon $k) => $k->spent),
+            'returned' => $kasbons->sum(fn (Kasbon $k) => $k->returned),
             'remaining' => $kasbons->sum(fn (Kasbon $k) => $k->remaining),
             'over' => $kasbons->sum(fn (Kasbon $k) => $k->over),
         ];

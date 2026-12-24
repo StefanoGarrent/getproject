@@ -72,7 +72,7 @@ class ReportController extends Controller
             $base = [$p->reg_no, $p->name, $p->client];
             foreach ($p->kasbons as $k) {
                 yield [...$base, 'Kas bon', $k->date->format('Y-m-d'), "Kas bon {$k->holder_name}",
-                    'Dipakai '.rupiah($k->spent).', sisa '.rupiah($k->remaining).', kelebihan '.rupiah($k->over), $k->holder_name, $k->amount];
+                    'Dipakai '.rupiah($k->spent).', dikembalikan '.rupiah($k->returned).', sisa '.rupiah($k->remaining).', kelebihan '.rupiah($k->over), $k->holder_name, $k->amount];
             }
             foreach ($p->purchases as $r) {
                 yield [...$base, 'Pembelian', $r->date->format('Y-m-d'), $r->item.' ('.jumlah($r->qty).' x '.rupiah($r->unit_price).')', $r->supplier, $r->kasbon?->holder_name, $r->total];
@@ -88,11 +88,11 @@ class ReportController extends Controller
         yield [];
         yield ['RINGKASAN PER PROJECT'];
         yield ['Nomor registrasi', 'Project', 'Klien', 'Penanggung jawab', 'Nilai project', 'Total keluar', 'Laba', 'Margin %',
-            'Pembelian', 'Pembelian dari kas bon', 'Operasional', 'Operasional dari kas bon', 'Jasa', 'Kas bon diminta', 'Kas bon dipakai', 'Sisa kas bon', 'Kelebihan kas bon'];
+            'Pembelian', 'Pembelian dari kas bon', 'Operasional', 'Operasional dari kas bon', 'Jasa', 'Kas bon diminta', 'Kas bon dipakai', 'Kas bon dikembalikan', 'Sisa kas bon', 'Kelebihan kas bon'];
 
         foreach ($groups as ['project' => $p, 'totals' => $t]) {
             yield [$p->reg_no, $p->name, $p->client, $p->pic->name, $t['value'], $t['out'], $t['profit'], $t['margin'],
-                $t['purchases'], $t['purchases_kasbon'], $t['expenses'], $t['expenses_kasbon'], $t['services'], $t['requested'], $t['spent'], $t['remaining'], $t['over']];
+                $t['purchases'], $t['purchases_kasbon'], $t['expenses'], $t['expenses_kasbon'], $t['services'], $t['requested'], $t['spent'], $t['returned'], $t['remaining'], $t['over']];
         }
     }
 }

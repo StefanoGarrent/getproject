@@ -40,7 +40,7 @@ class ReportTest extends TestCase
         $report = app(RealizationReport::class);
         $totals = $report->sum($report->build());
         $recap = app(Recap::class)->manager()['totals'];
-        foreach (['value', 'purchases', 'expenses', 'services', 'out', 'profit', 'margin', 'requested', 'spent', 'remaining', 'over'] as $key) {
+        foreach (['value', 'purchases', 'expenses', 'services', 'out', 'profit', 'margin', 'requested', 'spent', 'returned', 'remaining', 'over'] as $key) {
             $this->assertEquals($recap[$key], $totals[$key], $key);
         }
         $this->assertSame([50_000, 100_000, 70_000, 50_000], [$totals['expenses_kasbon'], $totals['purchases_kasbon'], $totals['remaining'], $totals['over']]);
@@ -78,7 +78,7 @@ class ReportTest extends TestCase
         $sewa = $this->csv('/operasional/csv?category=Sewa');
         $this->assertSame(['Tanpa kas bon', '25000', ''], array_slice($sewa[1], 4));
         $this->assertCount(2, $this->csv('/kasbon/csv?project_id='.$this->project->id));
-        $this->assertSame(['100000', '150000', '0', '50000'], array_slice($this->csv('/kasbon/csv?q=Panggung')[1], 4, 4));
+        $this->assertSame(['100000', '150000', '0', '0', '50000'], array_slice($this->csv('/kasbon/csv?q=Panggung')[1], 4, 5));
         $this->assertSame(['Lampu', '1', '100000', '100000'], array_slice($this->csv('/pembelian/csv')[1], 3, 4));
         $this->assertSame('Belum Bayar', $this->csv('/jasa/csv')[1][6]);
         $this->assertCount(2, $this->csv('/project/csv?q=Festival'));

@@ -13,9 +13,10 @@
         @endif
         @if ($kasbon->editableBy($user))<a href="{{ route('kasbons.edit', $kasbon->id) }}" class="btn">Edit</a>@endif
     </x-slot:actions>
-    <div class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div class="mb-5 grid grid-cols-2 gap-3 {{ $kasbon->returned ? 'lg:grid-cols-4' : 'sm:grid-cols-3' }}">
         <x-stat label="Diminta" :value="rupiah($kasbon->amount)" />
         <x-stat label="Dipakai" :value="rupiah($kasbon->spent)" />
+        @if ($kasbon->returned)<x-stat label="Dikembalikan" :value="rupiah($kasbon->returned)" />@endif
         @if ($kasbon->over > 0)<x-stat label="Kelebihan" :value="rupiah($kasbon->over)" tone="bad" note="Pengeluaran melebihi kas bon." />
         @else<x-stat label="Sisa" :value="rupiah($kasbon->remaining)" />@endif
     </div>
@@ -33,5 +34,27 @@
         @empty<tr><td colspan="5" class="text-slate-500">Belum dipakai.</td></tr>@endforelse</tbody>
         @if ($rows->isNotEmpty())<tfoot><tr><td colspan="4">Total dipakai</td><td class="num">{{ rupiah($kasbon->spent) }}</td></tr></tfoot>@endif
     </table></div>
-    <p class="mt-3 text-sm text-slate-500">Uang sisa yang sudah dikembalikan, atau kelebihan yang sudah diganti kantor, tidak dicatat di sini.</p>
+    @if ($kasbon->returns->isNotEmpty() || ($user->isManager() && $kasbon->remaining > 0))
+        <h2 class="mt-6 mb-2 font-semibold">Pengembalian sisa</h2>
+        <div class="card overflow-hidden">
+            @if ($kasbon->returns->isNotEmpty())
+                <div class="table-wrap"><table class="table">
+                    <thead><tr><th>Tanggal</th><th>Catatan</th><th>Diterima oleh</th><th class="num">Jumlah</th>@if ($user->isManager())<th></th>@endif</tr></thead>
+                    <tbody>@foreach ($kasbon->returns->sortBy('date') as $r)
+                        <tr><td>{{ $r->date->format('d/m/Y') }}</td><td>{{ $r->notes ?: '-' }}</td><td>{{ $r->creator->name }}</td><td class="num">{{ rupiah($r->amount) }}</td>
+                            @if ($user->isManager())<td class="num"><x-delete :action="route('kasbons.returns.destroy', [$kasbon->id, $r->id])" confirm="Hapus pengembalian ini? Sisa kas bon akan bertambah lagi." /></td>@endif</tr>
+                    @endforeach</tbody>
+                </table></div>
+            @endif
+            @if ($user->isManager() && $kasbon->remaining > 0)
+                <form method="post" action="{{ route('kasbons.returns.store', $kasbon->id) }}" class="grid items-start gap-4 p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr_auto] {{ $kasbon->returns->isNotEmpty() ? 'border-t border-slate-200' : '' }}">@csrf
+                    <x-input name="date" label="Tanggal" type="date" :value="today()" required />
+                    <x-money name="amount" label="Jumlah (Rp)" :value="$kasbon->remaining" required min="1" max="{{ $kasbon->remaining }}" />
+                    <x-input name="notes" label="Catatan" maxlength="500" />
+                    <button class="btn btn-primary lg:mt-6">Catat pengembalian</button>
+                </form>
+            @endif
+        </div>
+    @endif
+    @if ($kasbon->over > 0)<p class="mt-3 text-sm text-slate-500">Kelebihan yang sudah diganti kantor belum bisa dicatat di sini.</p>@endif
 </x-layout>

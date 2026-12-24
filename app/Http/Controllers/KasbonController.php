@@ -34,7 +34,7 @@ class KasbonController extends Controller
     public function show(Request $request, int $id): View
     {
         $kasbon = Kasbon::visibleTo($request->user())->withSpent()
-            ->with('project:id,reg_no,name,po_no,pic_user_id', 'purchases', 'expenses')->findOrFail($id);
+            ->with('project:id,reg_no,name,po_no,pic_user_id', 'purchases', 'expenses', 'returns.creator:id,name')->findOrFail($id);
 
         return view('kasbons.show', ['kasbon' => $kasbon]);
     }
@@ -43,10 +43,10 @@ class KasbonController extends Controller
     {
         $rows = $this->filtered($request)->withSpent()->with('project:id,reg_no,name')->latest('date')->latest('id')->lazy();
 
-        return $csv->download('kas-bon', ['Tanggal', 'Nomor registrasi', 'Project', 'Pemegang', 'Diminta', 'Dipakai', 'Sisa', 'Kelebihan', 'Catatan'],
+        return $csv->download('kas-bon', ['Tanggal', 'Nomor registrasi', 'Project', 'Pemegang', 'Diminta', 'Dipakai', 'Dikembalikan', 'Sisa', 'Kelebihan', 'Catatan'],
             $rows->map(fn (Kasbon $k) => [
                 $k->date->format('Y-m-d'), $k->project->reg_no, $k->project->name, $k->holder_name,
-                $k->amount, $k->spent, $k->remaining, $k->over, $k->notes,
+                $k->amount, $k->spent, $k->returned, $k->remaining, $k->over, $k->notes,
             ]));
     }
 
@@ -88,7 +88,7 @@ class KasbonController extends Controller
         });
 
         if (! $deleted) {
-            return back()->with('error', 'Kas bon ini sudah dipakai, jadi tidak bisa dihapus.');
+            return back()->with('error', 'Kas bon ini sudah dipakai atau dikembalikan, jadi tidak bisa dihapus.');
         }
 
         if ($kasbon->photo_path) {
@@ -103,7 +103,7 @@ class KasbonController extends Controller
         return view('kasbons.form', [
             'kasbon' => $kasbon,
             'used' => $kasbon->exists && $kasbon->isUsed(),
-            'projects' => $this->projectOptions($request->user())->load('pic:id,name')->loadSum('kasbons', 'amount'),
+            'projects' => $this->projectOptions($request->user())->load('pic:id,name'),
         ]);
     }
 
@@ -170,6 +170,10 @@ class KasbonController extends Controller
             }
         }
 
+        if ($amount < $kasbon->returned) {
+            throw ValidationException::withMessages(['amount' => 'Jumlah tidak boleh di bawah yang sudah dikembalikan, '.rupiah($kasbon->returned).'.']);
+        }
+
         if ($moves && $project->pic_user_id !== $kasbon->user_id) {
             throw ValidationException::withMessages(['project_id' => "Penanggung jawab project itu bukan {$kasbon->holder_name}."]);
         }
@@ -184,7 +188,7 @@ class KasbonController extends Controller
             return;
         }
 
-        $others = (int) $project->kasbons()->when($kasbon, fn ($q) => $q->whereKeyNot($kasbon->id))->sum('amount');
+        $others = $project->kasbonHeld($kasbon) - ($kasbon->returned ?? 0);
         if ($others + $amount > $project->kasbon_limit) {
             throw ValidationException::withMessages([
                 'amount' => 'Melebihi batas kas bon project. Sisa batas: '.rupiah(max(0, $project->kasbon_limit - $others)).'.',

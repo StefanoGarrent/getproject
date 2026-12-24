@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\KasbonController;
+use App\Http\Controllers\KasbonReturnController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PhotoController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::pattern('id', '[0-9]{1,18}');
+Route::pattern('returnId', '[0-9]{1,18}');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -42,6 +44,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/project/{id}', [ProjectController::class, 'destroy'])->name('projects.destroy');
 
         Route::delete('/kasbon/{id}', [KasbonController::class, 'destroy'])->name('kasbons.destroy');
+        Route::post('/kasbon/{id}/pengembalian', [KasbonReturnController::class, 'store'])->name('kasbons.returns.store');
+        Route::delete('/kasbon/{id}/pengembalian/{returnId}', [KasbonReturnController::class, 'destroy'])->name('kasbons.returns.destroy');
         Route::delete('/pembelian/{id}', [PurchaseController::class, 'destroy'])->name('purchases.destroy');
         Route::delete('/operasional/{id}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
 

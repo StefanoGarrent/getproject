@@ -2,7 +2,7 @@
     $lockAmount = $used && ! auth()->user()->isManager();
     $info = $projects->mapWithKeys(fn ($p) => [$p->id => [
         'pic' => $p->pic->name,
-        'left' => $p->kasbon_limit ? rupiah(max(0, $p->kasbon_limit - (int) $p->kasbons_sum_amount)) : null,
+        'left' => ($left = $p->kasbonLimitLeft()) === null ? null : rupiah($left),
     ]]);
 @endphp
 <x-layout :title="$kasbon->exists ? 'Edit kas bon' : 'Ajukan kas bon'">

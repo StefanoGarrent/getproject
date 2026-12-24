@@ -39,15 +39,21 @@ class Kasbon extends Model
         return $this->hasMany(Expense::class);
     }
 
-    public function isUsed(): bool
+    public function returns(): HasMany
     {
-        return $this->purchases()->exists() || $this->expenses()->exists();
+        return $this->hasMany(KasbonReturn::class);
     }
 
-    /** Muat jumlah terpakai sekaligus, supaya daftar panjang tetap satu query. */
+    /** Sudah dipakai belanja, atau sisanya sudah pernah dikembalikan. */
+    public function isUsed(): bool
+    {
+        return $this->purchases()->exists() || $this->expenses()->exists() || $this->returns()->exists();
+    }
+
+    /** Muat jumlah terpakai dan dikembalikan sekaligus, supaya daftar panjang tetap satu query. */
     public function scopeWithSpent(Builder $query): void
     {
-        $query->withSum('purchases', 'total')->withSum('expenses', 'amount');
+        $query->withSum('purchases', 'total')->withSum('expenses', 'amount')->withSum('returns', 'amount');
     }
 
     protected function spent(): Attribute
@@ -61,15 +67,27 @@ class Kasbon extends Model
         })->withoutObjectCaching();
     }
 
-    /** Uang muka yang belum terpakai. */
-    protected function remaining(): Attribute
+    /** Sisa yang sudah dikembalikan ke kantor. */
+    protected function returned(): Attribute
     {
-        return Attribute::get(fn () => max(0, $this->amount - $this->spent));
+        return Attribute::get(function () {
+            if (! array_key_exists('returns_sum_amount', $this->attributes)) {
+                $this->loadSum('returns', 'amount');
+            }
+
+            return (int) $this->attributes['returns_sum_amount'];
+        })->withoutObjectCaching();
     }
 
-    /** Pengeluaran yang melebihi uang muka. */
+    /** Uang muka yang masih dipegang. */
+    protected function remaining(): Attribute
+    {
+        return Attribute::get(fn () => max(0, $this->amount - $this->returned - $this->spent));
+    }
+
+    /** Pengeluaran yang melebihi uang muka setelah dikurangi yang dikembalikan. */
     protected function over(): Attribute
     {
-        return Attribute::get(fn () => max(0, $this->spent - $this->amount));
+        return Attribute::get(fn () => max(0, $this->spent + $this->returned - $this->amount));
     }
 }

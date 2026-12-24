@@ -11,11 +11,11 @@
         </div>
         <h2 class="mb-2 font-semibold">Project saya</h2>
         <div class="card table-wrap"><table class="table">
-            <thead><tr><th>Project</th><th class="num">Diminta</th><th class="num">Dipakai</th><th class="num">Sisa</th><th class="num">Kelebihan</th><th class="num">Sisa batas</th><th></th></tr></thead>
+            <thead><tr><th>Project</th><th class="num">Diminta</th><th class="num">Dipakai</th><th class="num">Dikembalikan</th><th class="num">Sisa</th><th class="num">Kelebihan</th><th class="num">Sisa batas</th><th></th></tr></thead>
             <tbody>@foreach ($projects as $p)
                 <tr>
                     <td class="min-w-48"><a class="link" href="{{ route('projects.show', $p['id']) }}">{{ $p['name'] }}</a><div class="text-xs text-slate-500">{{ $p['reg_no'] }}{{ $p['client'] ? ' · '.$p['client'] : '' }}</div></td>
-                    @foreach (['requested', 'spent', 'remaining', 'over'] as $key)<td class="num">{{ rupiah($p[$key]) }}</td>@endforeach
+                    @foreach (['requested', 'spent', 'returned', 'remaining', 'over'] as $key)<td class="num">{{ rupiah($p[$key]) }}</td>@endforeach
                     <td class="num">{{ $p['limit_left'] === null ? 'Tanpa batas' : rupiah($p['limit_left']) }}</td>
                     <td class="num"><a class="btn btn-sm" href="{{ route('kasbons.create', ['project_id' => $p['id']]) }}">Ajukan kas bon</a></td>
                 </tr>

@@ -6,7 +6,7 @@
     <x-slot:style>
     .head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 3px solid #0f172a; align-items: flex-end; }
     .head h1 { font-size: 18px; }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
     .stats div { border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 8px; }
     .stats b { display: block; font-size: 13px; }
     .group { margin-bottom: 18px; }
@@ -24,7 +24,7 @@
         <p class="muted">Dicetak {{ tanggal(now()) }}</p>
     </header>
     <section class="stats">
-        @foreach (['value' => 'Nilai project', 'out' => 'Total uang keluar', 'profit' => 'Laba', 'margin' => 'Margin', 'requested' => 'Kas bon diminta', 'spent' => 'Kas bon dipakai', 'remaining' => 'Sisa kas bon', 'over' => 'Kelebihan kas bon'] as $key => $label)
+        @foreach (['value' => 'Nilai project', 'out' => 'Total uang keluar', 'profit' => 'Laba', 'margin' => 'Margin', 'requested' => 'Kas bon diminta', 'spent' => 'Kas bon dipakai', 'returned' => 'Kas bon dikembalikan', 'remaining' => 'Sisa kas bon', 'over' => 'Kelebihan kas bon'] as $key => $label)
             <div><span class="muted">{{ $label }}</span><b>{{ $key === 'margin' ? $percent($totals[$key]) : rupiah($totals[$key]) }}</b></div>
         @endforeach
     </section>

@@ -40,10 +40,10 @@
     </div>
     <h2 class="mb-2 font-semibold">Kas bon</h2>
     <div class="card table-wrap mb-6"><table class="table">
-        <thead><tr><th>Tanggal</th><th>Pemegang</th><th class="num">Diminta</th><th class="num">Dipakai</th><th>Status</th></tr></thead>
+        <thead><tr><th>Tanggal</th><th>Pemegang</th><th class="num">Diminta</th><th class="num">Dipakai</th><th class="num">Dikembalikan</th><th>Status</th></tr></thead>
         <tbody>@forelse ($kasbons as $k)
-            <tr><td><a class="link" href="{{ route('kasbons.show', $k->id) }}">{{ $k->date->format('d/m/Y') }}</a></td><td>{{ $k->holder_name }}</td><td class="num">{{ rupiah($k->amount) }}</td><td class="num">{{ rupiah($k->spent) }}</td><td><x-kasbon-status :kasbon="$k" /></td></tr>
-        @empty<tr><td colspan="5" class="text-slate-500">Belum ada kas bon.</td></tr>@endforelse</tbody>
+            <tr><td><a class="link" href="{{ route('kasbons.show', $k->id) }}">{{ $k->date->format('d/m/Y') }}</a></td><td>{{ $k->holder_name }}</td><td class="num">{{ rupiah($k->amount) }}</td><td class="num">{{ rupiah($k->spent) }}</td><td class="num">{{ rupiah($k->returned) }}</td><td><x-kasbon-status :kasbon="$k" /></td></tr>
+        @empty<tr><td colspan="6" class="text-slate-500">Belum ada kas bon.</td></tr>@endforelse</tbody>
     </table></div>
     <h2 class="mb-2 font-semibold">Pembelian</h2>
     <div class="card table-wrap mb-6"><table class="table">

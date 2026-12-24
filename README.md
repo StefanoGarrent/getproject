@@ -32,7 +32,10 @@ Data contoh untuk percobaan: `php artisan db:seed --class=DemoSeeder` (ditolak d
 |---|---|---|
 | Project | Semua | Yang ia pegang, tanpa nilai project |
 | Kas bon, pembelian, operasional | Semua | Pada project yang ia pegang; edit hanya buatannya |
+| Pengembalian sisa kas bon | Catat dan hapus | Lihat pada project yang ia pegang |
 | Jasa, laporan, faktur, CSV, pengguna, pengaturan, hapus data | Ya | Tidak |
+
+Sisa kas bon = diminta - dipakai - dikembalikan (`App\Models\Kasbon`). Uang yang dikembalikan bukan pengeluaran project, dan membuat batas kas bon project lega lagi (`Project::kasbonHeld()`).
 
 Aturan lengkap ada di `../docs/superpowers/specs/2026-12-23-getproject-laravel-design.md`.
 

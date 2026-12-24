@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Project extends Model
 {
@@ -30,6 +31,24 @@ class Project extends Model
     public function kasbons(): HasMany
     {
         return $this->hasMany(Kasbon::class);
+    }
+
+    public function kasbonReturns(): HasManyThrough
+    {
+        return $this->hasManyThrough(KasbonReturn::class, Kasbon::class);
+    }
+
+    /** Kas bon yang dihitung ke batas project. Uang yang sudah dikembalikan membuat batasnya lega lagi. */
+    public function kasbonHeld(?Kasbon $except = null): int
+    {
+        return (int) $this->kasbons()->when($except, fn ($q) => $q->whereKeyNot($except->id))->sum('amount')
+            - (int) $this->kasbonReturns()->when($except, fn ($q) => $q->where('kasbon_returns.kasbon_id', '!=', $except->id))->sum('kasbon_returns.amount');
+    }
+
+    /** Sisa batas kas bon, atau null jika tanpa batas. */
+    public function kasbonLimitLeft(): ?int
+    {
+        return $this->kasbon_limit === 0 ? null : max(0, $this->kasbon_limit - $this->kasbonHeld());
     }
 
     public function purchases(): HasMany

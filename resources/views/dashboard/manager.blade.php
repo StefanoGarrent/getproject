@@ -8,7 +8,7 @@
         <x-stat label="Pembelian" :value="rupiah($totals['purchases'])" />
         <x-stat label="Operasional" :value="rupiah($totals['expenses'])" />
         <x-stat label="Jasa" :value="rupiah($totals['services'])" />
-        <x-stat label="Sisa kas bon" :value="rupiah($totals['remaining'])" note="Uang muka yang belum terpakai" />
+        <x-stat label="Sisa kas bon" :value="rupiah($totals['remaining'])" note="Uang muka yang masih dipegang" />
         <x-stat label="Kelebihan kas bon" :value="rupiah($totals['over'])" note="Pengeluaran di atas uang muka" :tone="$totals['over'] ? 'bad' : null" />
         <x-stat label="Jasa belum dibayar" :value="rupiah($totals['unpaid'])" />
     </div>
@@ -31,9 +31,9 @@
     </table></div>
     <h2 class="mb-2 font-semibold">Kas bon per penanggung jawab</h2>
     <div class="card table-wrap"><table class="table">
-        <thead><tr><th>Nama</th><th class="num">Diminta</th><th class="num">Dipakai</th><th class="num">Sisa</th><th class="num">Kelebihan</th></tr></thead>
+        <thead><tr><th>Nama</th><th class="num">Diminta</th><th class="num">Dipakai</th><th class="num">Dikembalikan</th><th class="num">Sisa</th><th class="num">Kelebihan</th></tr></thead>
         <tbody>@forelse ($holders as $h)
-            <tr><td>{{ $h['name'] }}</td>@foreach (['requested', 'spent', 'remaining', 'over'] as $key)<td class="num">{{ rupiah($h[$key]) }}</td>@endforeach</tr>
-        @empty<tr><td colspan="5" class="text-slate-500">Belum ada kas bon.</td></tr>@endforelse</tbody>
+            <tr><td>{{ $h['name'] }}</td>@foreach (['requested', 'spent', 'returned', 'remaining', 'over'] as $key)<td class="num">{{ rupiah($h[$key]) }}</td>@endforeach</tr>
+        @empty<tr><td colspan="6" class="text-slate-500">Belum ada kas bon.</td></tr>@endforelse</tbody>
     </table></div>
 </x-layout>

@@ -2,7 +2,7 @@
 @php
     $d = fn ($r) => $r->date->format('d/m/Y');
     $sections = [
-        ['Kas bon', ['Tanggal', 'Pemegang', '#Diminta', '#Dipakai', '#Sisa', '#Kelebihan'], $project->kasbons->map(fn ($k) => [$d($k), $k->holder_name, rupiah($k->amount), rupiah($k->spent), rupiah($k->remaining), rupiah($k->over)])],
+        ['Kas bon', ['Tanggal', 'Pemegang', '#Diminta', '#Dipakai', '#Dikembalikan', '#Sisa', '#Kelebihan'], $project->kasbons->map(fn ($k) => [$d($k), $k->holder_name, rupiah($k->amount), rupiah($k->spent), rupiah($k->returned), rupiah($k->remaining), rupiah($k->over)])],
         ['Pembelian', ['Tanggal', 'Barang', 'Supplier', 'Dari kas bon', '#Jumlah', '#Harga', '#Total'], $project->purchases->map(fn ($r) => [$d($r), $r->item, $r->supplier ?: '-', $r->kasbon?->holder_name ?? '-', jumlah($r->qty), rupiah($r->unit_price), rupiah($r->total)])],
         ['Operasional', ['Tanggal', 'Kategori', 'Keterangan', 'Dari kas bon', '#Jumlah'], $project->expenses->map(fn ($r) => [$d($r), $r->category, $r->description, $r->kasbon?->holder_name ?? '-', rupiah($r->amount)])],
         ['Jasa', ['Tanggal', 'Jasa', 'Vendor', 'Status bayar', '#Nilai'], $project->services->map(fn ($r) => [$d($r), $r->service, $r->vendor ?: '-', \App\Models\Service::STATUSES[$r->status], rupiah($r->amount)])],

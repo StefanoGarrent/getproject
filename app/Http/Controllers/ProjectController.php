@@ -129,10 +129,10 @@ class ProjectController extends Controller
             $data = $this->validated($request, $project) + $this->offer($request, $path);
             $data['reg_no'] = $data['reg_no'] ?: $project->reg_no;
 
-            $requested = (int) $project->kasbons()->sum('amount');
+            $requested = $project->kasbonHeld();
             if ($data['kasbon_limit'] > 0 && $data['kasbon_limit'] !== $project->kasbon_limit && $data['kasbon_limit'] < $requested) {
                 throw ValidationException::withMessages([
-                    'kasbon_limit' => 'Batas tidak boleh di bawah total kas bon yang sudah ada, '.rupiah($requested).'.',
+                    'kasbon_limit' => 'Batas tidak boleh di bawah kas bon yang sudah ada, '.rupiah($requested).'.',
                 ]);
             }
 

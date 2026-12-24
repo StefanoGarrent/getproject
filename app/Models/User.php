@@ -46,7 +46,7 @@ class User extends Authenticatable
             return true;
         }
 
-        foreach ([Project::class, Kasbon::class, Purchase::class, Expense::class, Service::class] as $model) {
+        foreach ([Project::class, Kasbon::class, Purchase::class, Expense::class, Service::class, KasbonReturn::class] as $model) {
             if ($model::where('created_by', $this->id)->exists()) {
                 return true;
             }

@@ -27,7 +27,7 @@ class DashboardTest extends TestCase
         $this->assertEquals([
             'value' => 10_000_000, 'purchases' => 600_000, 'expenses' => 400_000, 'services' => 1_500_000, 'unpaid' => 1_500_000,
             'out' => 2_500_000, 'profit' => 7_500_000, 'margin' => 75.0,
-            'requested' => 2_000_000, 'spent' => 1_000_000, 'remaining' => 1_000_000, 'over' => 0,
+            'requested' => 2_000_000, 'spent' => 1_000_000, 'returned' => 0, 'remaining' => 1_000_000, 'over' => 0,
         ], $totals);
         $this->get('/')->assertOk()->assertSee('Rp 7.500.000')->assertSee('75,0%')->assertSee('Konser');
     }

@@ -46,6 +46,7 @@ class RealizationReport
             'services' => $p->services->sum('amount'),
             'requested' => $p->kasbons->sum('amount'),
             'spent' => $p->kasbons->sum(fn (Kasbon $k) => $k->spent),
+            'returned' => $p->kasbons->sum(fn (Kasbon $k) => $k->returned),
             'remaining' => $p->kasbons->sum(fn (Kasbon $k) => $k->remaining),
             'over' => $p->kasbons->sum(fn (Kasbon $k) => $k->over),
         ];

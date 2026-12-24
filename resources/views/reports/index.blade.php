@@ -22,7 +22,7 @@
         <x-stat label="Jasa" :value="rupiah($totals['services'])" />
         <x-stat label="Pembelian" :value="rupiah($totals['purchases'])" :note="rupiah($totals['purchases_kasbon']).' dari kas bon'" />
         <x-stat label="Operasional" :value="rupiah($totals['expenses'])" :note="rupiah($totals['expenses_kasbon']).' dari kas bon'" />
-        <x-stat label="Sisa kas bon" :value="rupiah($totals['remaining'])" :note="'dari '.rupiah($totals['requested']).' diminta'" />
+        <x-stat label="Sisa kas bon" :value="rupiah($totals['remaining'])" :note="'dari '.rupiah($totals['requested']).' diminta'.($totals['returned'] ? ', '.rupiah($totals['returned']).' dikembalikan' : '')" />
         <x-stat label="Kelebihan kas bon" :value="rupiah($totals['over'])" :tone="$totals['over'] ? 'bad' : null" />
     </div>
     <div class="space-y-3">
