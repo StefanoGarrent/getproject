@@ -1,7 +1,7 @@
 #!/bin/sh
 # Dijalankan di server setelah .env diisi, dan setiap kali versi baru diunggah.
 # Pemakaian: sh pasang.sh /lokasi/php
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 PHP="${1:-php}"
 {
     date

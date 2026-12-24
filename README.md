@@ -40,6 +40,12 @@ Aturan lengkap ada di `../docs/superpowers/specs/2026-12-23-getproject-laravel-d
 
 Berkas penawaran dan foto bukti ada di `storage/app/private`. Backup harus mencakup folder itu dan database `getproject`.
 
+## Pembaruan server
+
+Setiap push ke `main` dites di GitHub Actions. Jika lulus, paketnya dikirim ke hosting dan dipasang otomatis oleh `perbarui.sh` di sana. `.env`, database, dan berkas unggahan dipertahankan, dan database di-backup sebelum pembaruan. Jika pemasangan gagal, kode versi sebelumnya dipakai kembali. Catatannya ada di `perbarui.log`, satu tingkat di atas folder aplikasi.
+
+Jangan mengedit file langsung di hosting, karena akan tertimpa pembaruan berikutnya. `perbarui.sh` di hosting adalah salinan dari `deploy/perbarui.sh` dan tidak ikut diperbarui otomatis.
+
 ## Tes
 
 ```bash

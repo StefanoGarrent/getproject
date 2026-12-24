@@ -1,0 +1,86 @@
+name: Tes dan pembaruan
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: yes
+          MYSQL_DATABASE: getproject_test
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: bcmath, gd, intl, mbstring, pdo_mysql, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: composer install --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: php artisan test
+      - run: sh deploy/uji-perbarui.sh php
+
+      - name: Susun paket
+        if: github.ref == 'refs/heads/main'
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+          npm ci
+          npm run build
+          sh deploy/paket.sh keluaran "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: rilis
+          path: keluaran
+          retention-days: 7
+
+  live:
+    needs: tes
+    if: github.ref == 'refs/heads/main' && vars.FTP_USERNAME != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: live
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rilis
+      - name: Kirim ke hosting lewat FTP terenkripsi
+        env:
+          HOST: ${{ vars.FTP_HOST }}
+          USERNAME: ${{ vars.FTP_USERNAME }}
+          PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          kirim() { printf 'user = "%s:%s"\n' "$USERNAME" "$(printf %s "$PASSWORD" | sed 's/[\\"]/\\&/g')" | curl --config - --fail --silent --show-error --ssl-reqd --retry 3 --connect-timeout 30 "$@"; }
+          kirim -T rilis.zip "ftp://$HOST/rilis.zip"
+          # Sidik dikirim terakhir lalu diganti namanya, sebagai tanda paket sudah lengkap.
+          kirim -T rilis.sha256 "ftp://$HOST/sidik.tmp" -Q '-RNFR sidik.tmp' -Q '-RNTO rilis.sha256'
+      - name: Tunggu versi ini live
+        env:
+          SITUS: ${{ vars.SITUS }}
+        run: |
+          for i in $(seq 1 60); do
+            if [ "$(curl -s -m 10 "$SITUS/versi.txt?$i" | tr -d '\r\n')" = "$GITHUB_SHA" ]; then
+              sleep 10
+              curl --fail --silent --show-error -m 20 -o /dev/null "$SITUS/login" && echo "Versi $GITHUB_SHA sudah live." && exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Versi ini belum live setelah 10 menit. Versi sebelumnya kemungkinan masih dipakai. Lihat perbarui.log di hosting."
+          exit 1
